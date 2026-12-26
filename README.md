@@ -1,76 +1,117 @@
+# ✋ Hand Gesture Controller
 
-# ✋ Hand Gesture Controller – Kontrol Komputer dengan Tangan
-![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
+**Hand Gesture Controller** is a Python-based computer vision project that allows users to control their Windows computer using real-time hand gestures through a webcam.
 
-Proyek Python yang memanfaatkan kamera untuk mendeteksi tangan dan mengubah gesture menjadi kontrol mouse & media seperti klik, scroll, dan volume. Powered by OpenCV dan MediaPipe.
+Built with OpenCV and MediaPipe, this project detects hand landmarks and translates specific gestures into mouse and system volume controls.
 
----
+## 🎯 Features
 
-## 🎯 Fitur
+- **Real-time Hand Detection** — Detects hands using 21 hand landmarks.
+- **Mouse Control** — Move the cursor using hand movements.
+- **Left Click** — Trigger left mouse clicks using hand gestures.
+- **Right Click** — Trigger right mouse clicks using hand gestures.
+- **Double Click** — Execute double-click actions.
+- **Volume Control** — Adjust Windows master volume using the distance between the thumb and index finger.
+- **Scroll Control** — Scroll up and down using specific finger gestures.
+- **Camera Cleanup** — Releases camera resources and closes OpenCV windows when the application exits.
 
-✅ Deteksi tangan real-time (21 titik landmark)  
-🖱️ Kontrol mouse:
-- Klik kiri: jari telunjuk & jari kelingking terbuka
-- Klik kanan: Ibu jari, jari telunjuk & jari kelingking terbuka
-- Double Klik: Ibu jari & jari kelingking terbuka  
-- Gerakkan kursor: Buka semua tangan & Gerakkan tangan secara bebas  
-🔉 Kontrol volume:
-- Volume up/down berdasarkan jarak ibu jari & jari telunjuk  
-🖱️ Scroll:
-- Scroll up/down dengan gesture jari tertentu  
-🧪 Mudah dikembangkan untuk kontrol lanjutan lainnya
+## 📸 Screenshots
 
----
+![Hand Detection](assets/hand-detection.png)
 
-## 🛠️ Teknologi
+## 🛠️ Technologies
 
-- Python 3.x
+- Python 3.12
 - OpenCV
 - MediaPipe
-- PyAutoGUI
 - NumPy
+- PyAutoGUI
+- Autopy
+- PyCAW
+- Comtypes
 
----
+## 💻 Requirements
 
-## 📦 Instalasi
+- Windows operating system
+- Python 3.12
+- Webcam
+- Working internet connection for initial dependency installation
+
+## 📦 Installation
+
+Clone this repository:
 
 ```bash
 git clone https://github.com/rzzky18/hand-gesture-controller.git
 cd hand-gesture-controller
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment:
+
+```bash
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
----
+## ▶️ How to Run
 
-## ▶️ Cara Pakai
+Run the application:
 
 ```bash
-python hand_controller.py
+python main.py
 ```
 
-Pastikan webcam aktif dan posisikan tangan di area yang jelas.  
-Gesture akan otomatis dikonversi menjadi aksi komputer.
+Make sure your webcam is connected and that your hand is clearly visible.
+
+Press **Q** to close the application.
+
+## 🖐️ Gesture Controls
+
+| Gesture                         | Action                                    |
+| ------------------------------- | ----------------------------------------- |
+| Index finger gesture            | Scroll up                                 |
+| Index and middle finger gesture | Scroll down                               |
+| Thumb and index finger          | Volume control                            |
+| Open hand                       | Cursor movement                           |
+| Specific finger combinations    | Left click, right click, and double click |
+
+*Note: Gesture recognition depends on hand orientation and the camera's view.*
+
+## ⚙️ Configuration
+
+The camera resolution and hand detection settings can be adjusted in `main.py`.
+
+```python
+CAMERA_INDEX = 0
+CAMERA_WIDTH = 640
+CAMERA_HEIGHT = 480
+
+MAX_HANDS = 1
+DETECTION_CONFIDENCE = 0.7
+TRACKING_CONFIDENCE = 0.7
+```
+
+## 📄 License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+## 👨‍💻 Author
+
+**Rizky**
+
+- GitHub: [@rzzky18](https://github.com/rzzky18)
 
 ---
 
-## ⚠️ Catatan
-
-- Rekomendasi: Gunakan pencahayaan cukup agar deteksi optimal  
-- Gunakan resolusi webcam minimal 720p untuk hasil terbaik  
-- Beberapa gesture bisa disesuaikan di kodenya
-
----
-
-## 👤 Author
-
-- GitHub: [@rzzky18](https://github.com/rzzky18)  
-- Email: nimeklovt@gmail.com  
-- Projects.co.id: Kyy_18
-
----
-
-## 📄 Lisensi
-
-Lisensi proyek ini adalah [Apache License 2.0](LICENSE)
-
-> “Gak perlu mouse lagi, cukup tanganmu!” 🖐️
+*Control your computer with just your hands!* ✋
