@@ -1,0 +1,18 @@
+# Camera Configuration
+CAMERA_INDEX = 0
+FRAME_WIDTH = 640
+FRAME_HEIGHT = 480
+
+# Hand Detection Configuration
+MAX_HANDS = 1
+DETECTION_CONFIDENCE = 0.7
+TRACKING_CONFIDENCE = 0.7
+
+# Click Cooldown Configuration
+CLICK_COOLDOWN = 4
+DOUBLE_CLICK_COOLDOWN = 5
+CLICK_MESSAGE_DURATION = 1
+
+# Scroll Configuration
+SCROLL_COOLDOWN = 0.3
+SCROLL_AMOUNT = 300

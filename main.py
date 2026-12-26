@@ -5,7 +5,13 @@ import numpy as np
 import pyautogui
 import autopy
 import hand_tracking as htm
+import config
 from pycaw.pycaw import AudioUtilities
+
+last_click_time = 0
+last_action_time = 0
+last_scroll_time = 0
+click_message = ""
 
 def putText(img, mode, loc=(250, 450), color=(0, 255, 255)):
     cv2.putText(
@@ -72,7 +78,14 @@ def control_volume(img, lmList, fingers, volume):
     )
 
 def control_scroll(img, lmList, fingers):
+    global last_scroll_time
+
     if not lmList:
+        return
+
+    current_time = time.time()
+
+    if current_time - last_scroll_time < config.SCROLL_COOLDOWN:
         return
 
     cv2.rectangle(
@@ -90,7 +103,8 @@ def control_scroll(img, lmList, fingers):
             loc=(200, 455),
             color=(0, 255, 0)
         )
-        pyautogui.scroll(300)
+        pyautogui.scroll(config.SCROLL_AMOUNT)
+        last_scroll_time = current_time
 
     elif fingers == [0, 1, 1, 0, 0]:
         putText(
@@ -99,7 +113,8 @@ def control_scroll(img, lmList, fingers):
             loc=(200, 455),
             color=(0, 0, 255)
         )
-        pyautogui.scroll(-300)
+        pyautogui.scroll(-config.SCROLL_AMOUNT)
+        last_scroll_time = current_time
 
 def control_cursor(img, lmList, fingers):
     if not lmList:
@@ -147,36 +162,53 @@ def control_cursor(img, lmList, fingers):
     autopy.mouse.move(x, y)
 
 def right_click(img, lmList, fingers):
+    global last_click_time, last_action_time, click_message
+
     if not lmList:
         return
+
+    current_time = time.time()
 
     if fingers == [1, 1, 0, 0, 1]:
-        pyautogui.click(button='right')
-        putText(img, "Click Successful", (260, 455), (0, 255, 0))
-        cv2.rectangle(img, (200, 410), (245, 460), (0, 255, 0), cv2.FILLED)
-        time.sleep(4)
+        if current_time - last_click_time >= config.CLICK_COOLDOWN:
+            pyautogui.click(button='right')
+            last_click_time = current_time
 
+            last_action_time = current_time
+            click_message = "Right Click Successful"
 
 def left_click(img, lmList, fingers):
+    global last_click_time, last_action_time, click_message
+
     if not lmList:
         return
 
+    current_time = time.time()
+
     if fingers == [0, 1, 0, 0, 1]:
-        pyautogui.click()
-        putText(img, "Click Successful", (260, 455), (0, 255, 0))
-        cv2.rectangle(img, (200, 410), (245, 460), (0, 255, 0), cv2.FILLED)
-        time.sleep(4)
+        if current_time - last_click_time >= config.CLICK_COOLDOWN:
+            pyautogui.click()
+            last_click_time = current_time
+
+            last_action_time = current_time
+            click_message = "Left Click Successful"
 
 
 def double_click(img, lmList, fingers):
+    global last_click_time, last_action_time, click_message
+
     if not lmList:
         return
 
+    current_time = time.time()
+
     if fingers == [1, 0, 0, 0, 1]:
-        pyautogui.doubleClick()
-        putText(img, "Click Successful", (260, 455), (0, 255, 0))
-        cv2.rectangle(img, (200, 410), (245, 460), (0, 255, 0), cv2.FILLED)
-        time.sleep(5)
+        if current_time - last_click_time >= config.DOUBLE_CLICK_COOLDOWN:
+            pyautogui.doubleClick()
+            last_click_time = current_time
+
+            last_action_time = current_time
+            click_message = "Double Click Successful"
 
 def select_gesture(lmList, detector, tipIds, mode, active):
     fingers = []
@@ -236,31 +268,21 @@ def select_gesture(lmList, detector, tipIds, mode, active):
     return fingers, mode, active
 def main():
 
-    # Camera configuration
-    CAMERA_INDEX = 0
-    CAMERA_WIDTH = 640
-    CAMERA_HEIGHT = 480
-
-    # Hand detection configuration
-    MAX_HANDS = 1
-    DETECTION_CONFIDENCE = 0.7
-    TRACKING_CONFIDENCE = 0.7
-
     # Initialize camera
-    cap = cv2.VideoCapture(CAMERA_INDEX)
+    cap = cv2.VideoCapture(config.CAMERA_INDEX)
 
     if not cap.isOpened():
         print("Error: Kamera tidak dapat dibuka.")
         return
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, CAMERA_WIDTH)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CAMERA_HEIGHT)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.FRAME_WIDTH)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.FRAME_HEIGHT)
 
     # Initialize hand detector
     detector = htm.handDetector(
-        maxHands=MAX_HANDS,
-        detectionCon=DETECTION_CONFIDENCE,
-        trackCon=TRACKING_CONFIDENCE
+        maxHands=config.MAX_HANDS,
+        detectionCon=config.DETECTION_CONFIDENCE,
+        trackCon=config.TRACKING_CONFIDENCE
     )
 
     # FPS configuration
@@ -278,6 +300,7 @@ def main():
         while True:
             success, img = cap.read()
             if not success:
+                print("Error: Gagal membaca frame dari kamera.")
                 break
 
             # Flip the image
@@ -341,7 +364,16 @@ def main():
             fps = 1 / (cTime - pTime) if cTime > pTime else 0
             pTime = cTime
 
-            cv2.putText(img,f'FPS:{int(fps)}',(480,50), cv2.FONT_ITALIC,1,(255,0,0),2)
+            if click_message and time.time() - last_action_time < config.CLICK_MESSAGE_DURATION:
+                cv2.putText(
+                    img,
+                    click_message,
+                    (100, 400),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (0, 255, 0),
+                    2
+                )
             cv2.imshow('Hand LiveFeed',img)
 
             if cv2.waitKey(1) & 0xFF == ord('q'):
@@ -349,7 +381,7 @@ def main():
 
     except Exception as e:
         print(f"Terjadi kesalahan: {e}")
-        
+
     finally:
         cap.release()
         detector.close()
