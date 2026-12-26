@@ -17,7 +17,7 @@ Built with OpenCV and MediaPipe, this project detects hand landmarks and transla
 
 ## 📸 Screenshots
 
-![Hand Detection](assets/hand-detection.png)
+![Hand Detection](assets/cursor-control.png)
 
 ## 🛠️ Technologies
 
